@@ -1,0 +1,2720 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>高中英文 SRS 單字學習卡</title>
+
+  <!-- PWA & Mobile App Metadata (Android + Apple iOS) -->
+  <meta name="description" content="內建 6,130 筆大考中心高中英文參考詞彙表（111 學年度起適用，第 1–6 級）的 SRS 間隔重複離線單字學習卡" />
+  <meta name="theme-color" content="#f5f6fa" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="高中單字卡" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --surface-front: #ffffff;
+      --surface-back: #162032;
+      --surface-back-footer: #101827;
+      --surface-example: #233044;
+      --surface-btn: #1c273b;
+      --surface-btn-hover: #25334c;
+      --text-front: #1e293b;
+      --text-muted: #94a3b8;
+      --text-back-primary: #f1f5f9;
+      --text-back-secondary: #cbd5e1;
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #f0fdfa;
+      --track: #e2e8f0;
+      --border-light: #e2e8f0;
+      --border-dark: rgba(255, 255, 255, 0.08);
+      --again: #f87171;
+      --again-pill-bg: #fee2e2;
+      --again-pill-fg: #ef4444;
+      --hard: #fb923c;
+      --hard-pill-bg: #fef3c7;
+      --hard-pill-fg: #f59e0b;
+      --good: #4ade80;
+      --good-pill-bg: #dcfce7;
+      --good-pill-fg: #22c55e;
+      --easy: #60a5fa;
+      --easy-pill-bg: #dbeafe;
+      --easy-pill-fg: #3b82f6;
+      --radius-card: 24px;
+      --shadow-card: 0 20px 50px -15px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text-front);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 580px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* ================= Top Bar ================= */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 0 4px;
+    }
+
+    .counter {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-front);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .counter span.total {
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .stat-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .stat-pill {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.15s ease;
+    }
+
+    .stat-pill.bump {
+      transform: scale(1.2);
+    }
+
+    .stat-pill.again { background: var(--again-pill-bg); color: var(--again-pill-fg); }
+    .stat-pill.hard  { background: var(--hard-pill-bg);  color: var(--hard-pill-fg);  }
+    .stat-pill.good  { background: var(--good-pill-bg);  color: var(--good-pill-fg);  }
+    .stat-pill.easy  { background: var(--easy-pill-bg);  color: var(--easy-pill-fg);  }
+
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      background: var(--track);
+      border-radius: 999px;
+      overflow: hidden;
+      min-width: 40px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      color: #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .icon-btn:hover {
+      background: #f8fafc;
+      color: var(--accent);
+      border-color: #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn svg {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ================= Main Card Stage ================= */
+    .card-stage {
+      width: 100%;
+    }
+
+    .card {
+      width: 100%;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+
+    .card.card-enter {
+      animation: cardFadeIn 0.22s ease-out;
+    }
+
+    @keyframes cardFadeIn {
+      from {
+        opacity: 0.4;
+        transform: translateY(6px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ---------- Loading State ---------- */
+    .card-loading {
+      background: #ffffff;
+      min-height: 320px;
+      padding: 36px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: #64748b;
+      font-size: 0.94rem;
+      font-weight: 500;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid #e2e8f0;
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ---------- Front Face ---------- */
+    .card-front {
+      background: var(--surface-front);
+      min-height: 360px;
+      padding: 28px 28px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      touch-action: manipulation;
+    }
+
+    .front-spacer {
+      height: 12px;
+    }
+
+    .word-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      text-align: center;
+      padding: 12px 0;
+      max-width: 100%;
+    }
+
+    .front-word {
+      font-size: clamp(2.25rem, 6vw, 3.6rem);
+      font-weight: 700;
+      color: #1e293b;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      word-break: break-word;
+    }
+
+    .speaker-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, transform 0.15s ease, color 0.15s ease;
+    }
+
+    .speaker-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent-hover);
+      transform: scale(1.06);
+    }
+
+    .speaker-btn:active {
+      transform: scale(0.94);
+    }
+
+    .speaker-btn.speaking {
+      animation: pulseSpeak 0.7s ease-in-out infinite;
+    }
+
+    @keyframes pulseSpeak {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.16); opacity: 0.78; }
+    }
+
+    .speaker-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: currentColor;
+    }
+
+    .front-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .front-hint svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .kbd-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* ---------- Back Face ---------- */
+    .card-back {
+      background: var(--surface-back);
+      color: var(--text-back-primary);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .back-body {
+      padding: 16px 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .image-frame {
+      width: 100%;
+      height: 150px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #233044;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .image-frame.offline-collapsed {
+      display: none !important;
+    }
+
+    .image-skeleton {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, #1e293b 25%, #2a3950 50%, #1e293b 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite;
+      transition: opacity 0.22s ease;
+    }
+
+    .image-frame.loaded .image-skeleton {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .word-image-slot {
+      width: 100%;
+      height: 100%;
+    }
+
+    .word-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .image-frame.loaded .word-image {
+      opacity: 1;
+    }
+
+    .image-refresh-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(6px);
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.18s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .image-frame:hover .image-refresh-btn,
+    .image-refresh-btn:focus-visible {
+      opacity: 1;
+    }
+
+    .image-refresh-btn:hover {
+      background: rgba(15, 23, 42, 0.85);
+      transform: rotate(25deg);
+    }
+
+    .image-refresh-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.1;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .back-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.93rem;
+      line-height: 1.42;
+    }
+
+    .back-definition {
+      color: var(--text-back-primary);
+      font-weight: 500;
+      font-size: 0.98rem;
+      white-space: pre-line;
+    }
+
+    .back-forms {
+      color: var(--text-back-secondary);
+      white-space: pre-line;
+    }
+
+    .back-collocations {
+      color: var(--text-back-secondary);
+      white-space: pre-line;
+    }
+
+    .back-raw {
+      color: var(--text-back-primary);
+      white-space: pre-line;
+    }
+
+    .example-box {
+      background: var(--surface-example);
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .example-box .speaker-btn {
+      width: 28px;
+      height: 28px;
+      margin-top: 1px;
+      color: #2dd4bf;
+    }
+
+    .example-box .speaker-btn:hover {
+      background: rgba(45, 212, 191, 0.16);
+      color: #5eead4;
+    }
+
+    .example-box .speaker-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .example-text {
+      color: #e2e8f0;
+      font-size: 0.91rem;
+      line-height: 1.48;
+      flex: 1;
+      word-break: break-word;
+    }
+
+    /* ---------- SRS Footer Buttons ---------- */
+    .srs-footer {
+      background: var(--surface-back-footer);
+      border-top: 1px solid var(--border-dark);
+      padding: 12px 20px 15px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .srs-btn {
+      background: var(--surface-btn);
+      border: 1px solid var(--border-dark);
+      border-radius: 11px;
+      padding: 11px 8px;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+    }
+
+    .srs-btn:hover {
+      background: var(--surface-btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .srs-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .srs-btn.again { color: var(--again); }
+    .srs-btn.hard  { color: var(--hard);  }
+    .srs-btn.good  { color: var(--good);  }
+    .srs-btn.easy  { color: var(--easy);  }
+
+    .srs-btn.again:hover { border-color: rgba(248, 113, 113, 0.45); box-shadow: 0 4px 14px rgba(248, 113, 113, 0.14); }
+    .srs-btn.hard:hover  { border-color: rgba(251, 146, 60, 0.45);  box-shadow: 0 4px 14px rgba(251, 146, 60, 0.14); }
+    .srs-btn.good:hover  { border-color: rgba(74, 222, 128, 0.45);  box-shadow: 0 4px 14px rgba(74, 222, 128, 0.14); }
+    .srs-btn.easy:hover  { border-color: rgba(96, 165, 250, 0.45);  box-shadow: 0 4px 14px rgba(96, 165, 250, 0.14); }
+
+    /* ================= Completion Card ================= */
+    .card-complete {
+      background: #ffffff;
+      padding: 36px 28px 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+    }
+
+    .complete-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #f0fdfa;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .complete-badge svg {
+      width: 30px;
+      height: 30px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .complete-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .complete-subtitle {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .complete-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .complete-stat-box {
+      border-radius: 14px;
+      padding: 13px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .complete-stat-box.again { background: var(--again-pill-bg); color: var(--again-pill-fg); }
+    .complete-stat-box.hard  { background: var(--hard-pill-bg);  color: var(--hard-pill-fg);  }
+    .complete-stat-box.good  { background: var(--good-pill-bg);  color: var(--good-pill-fg);  }
+    .complete-stat-box.easy  { background: var(--easy-pill-bg);  color: var(--easy-pill-fg);  }
+
+    .complete-stat-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .complete-stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .complete-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    /* ================= Install Banner (Android Chrome) ================= */
+    .install-banner {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: #334155;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 18px -6px rgba(13, 148, 136, 0.65);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #334155;
+      border-color: #cbd5e1;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: #94a3b8;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: #ef4444;
+      border-color: #fecaca;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #fef2f2;
+    }
+
+    /* ================= Modals ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.3);
+      padding: 22px;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.2s ease;
+    }
+
+    .modal-backdrop.open .modal {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #64748b;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    /* Segmented Tabs inside Deck/Upload Modal */
+    .tab-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+
+    .builtin-card {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #134e4a;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .builtin-card strong {
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 2px;
+    }
+
+    /* Upload Dropzone */
+    .dropzone {
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 24px 18px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone svg {
+      width: 30px;
+      height: 30px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .dropzone-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .dropzone-sub {
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .file-preview {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 0.86rem;
+      line-height: 1.45;
+    }
+
+    .file-preview strong {
+      word-break: break-all;
+    }
+
+    .alert-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+
+    .option-group {
+      margin-top: 14px;
+    }
+
+    .option-label {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .modal-footer {
+      margin-top: 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Info Modal Content */
+    .info-section {
+      margin-bottom: 16px;
+    }
+
+    .info-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-section h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .info-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    .info-list li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 6px;
+    }
+
+    .dot.again { background: var(--again-pill-fg); }
+    .dot.hard  { background: var(--hard-pill-fg);  }
+    .dot.good  { background: var(--good-pill-fg);  }
+    .dot.easy  { background: var(--easy-pill-fg);  }
+
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .shortcut-item {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .deck-meta-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.84rem;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pwa-tip-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.83rem;
+      color: #475569;
+      line-height: 1.55;
+    }
+
+    .code-sample {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: max(24px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.24);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= Mobile Responsive ================= */
+    @media (max-width: 600px) {
+      body {
+        padding: max(16px, env(safe-area-inset-top)) 12px max(18px, env(safe-area-inset-bottom));
+        justify-content: flex-start;
+      }
+
+      .app-shell {
+        gap: 12px;
+      }
+
+      .top-bar {
+        flex-wrap: wrap;
+        gap: 8px 10px;
+      }
+
+      .progress-track {
+        order: 10;
+        flex-basis: 100%;
+      }
+
+      .top-actions {
+        margin-left: auto;
+      }
+
+      .card-front {
+        min-height: 300px;
+        padding: 24px 18px 18px;
+      }
+
+      .back-body {
+        padding: 14px 14px 12px;
+        gap: 9px;
+      }
+
+      .image-frame {
+        height: 126px;
+      }
+
+      .back-info {
+        font-size: 0.89rem;
+        gap: 4px;
+      }
+
+      .back-definition {
+        font-size: 0.94rem;
+      }
+
+      .example-box {
+        padding: 9px 11px;
+        gap: 8px;
+      }
+
+      .example-text {
+        font-size: 0.86rem;
+      }
+
+      .srs-footer {
+        padding: 10px 14px 14px;
+        gap: 8px;
+      }
+
+      .srs-btn {
+        padding: 12px 4px;
+        font-size: 0.86rem;
+        border-radius: 10px;
+      }
+
+      .complete-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .shortcut-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .image-refresh-btn {
+        opacity: 0.85;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Progress & Controls Bar -->
+    <header class="top-bar">
+      <div class="counter" aria-label="學習進度">
+        <span id="counterCurrent">0</span> <span class="total">/ <span id="counterTotal">20</span></span>
+      </div>
+
+      <div class="stat-pills" aria-label="四個按鈕使用次數">
+        <span class="stat-pill again" id="pillAgain" title="Again 次數">0</span>
+        <span class="stat-pill hard"  id="pillHard"  title="Hard 次數">0</span>
+        <span class="stat-pill good"  id="pillGood"  title="Good 次數">0</span>
+        <span class="stat-pill easy"  id="pillEasy"  title="Easy 次數">0</span>
+      </div>
+
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnOpenUpload" type="button" title="題庫設定 / 上傳 CSV" aria-label="題庫設定與上傳 CSV">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnOpenInfo" type="button" title="使用說明" aria-label="使用說明">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="16" x2="12" y2="12" />
+            <line x1="12" y1="8" x2="12.01" y2="8" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Optional Android Install Banner -->
+    <div class="install-banner hidden" id="installBanner">
+      <span>安裝「高中單字卡」到主畫面，離線也能全螢幕背單字</span>
+      <div class="install-banner-actions">
+        <button class="btn btn-primary btn-sm" id="btnInstallApp" type="button">安裝</button>
+        <button class="btn btn-secondary btn-sm" id="btnDismissInstall" type="button">稍後</button>
+      </div>
+    </div>
+
+    <!-- Main Card Stage -->
+    <main class="card-stage">
+      <!-- Initial Loading Card -->
+      <section class="card card-loading" id="cardLoading" aria-label="載入題庫中">
+        <div class="spinner"></div>
+        <div>正在載入 6,130 筆高中英文單字庫…</div>
+      </section>
+
+      <!-- Front Face -->
+      <section class="card card-front hidden" id="cardFront" tabindex="0" role="button" aria-label="單字卡正面，點擊顯示答案">
+        <div class="front-spacer"></div>
+        <div class="word-row">
+          <h1 class="front-word" id="frontWord">arrive</h1>
+          <button class="speaker-btn" id="btnSpeakFront" type="button" title="朗讀單字 (Enter)" aria-label="朗讀單字">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+          </button>
+        </div>
+        <div class="front-hint">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          <span>點擊卡片 或按</span>
+          <kbd class="kbd-chip">SPACE</kbd>
+          <span>顯示答案</span>
+        </div>
+      </section>
+
+      <!-- Back Face -->
+      <section class="card card-back hidden" id="cardBack" aria-label="單字卡背面">
+        <div class="back-body">
+          <div class="image-frame" id="imageFrame">
+            <div class="image-skeleton"></div>
+            <div class="word-image-slot" id="wordImageSlot"></div>
+            <button class="image-refresh-btn" id="btnRefreshImage" type="button" title="換一張圖片" aria-label="換一張圖片">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 2v6h-6" />
+                <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                <path d="M3 22v-6h6" />
+                <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="back-info" id="backInfo">
+            <div class="back-definition" id="backDefinition"></div>
+            <div class="back-forms" id="backForms"></div>
+            <div class="back-collocations" id="backCollocations"></div>
+            <div class="back-raw hidden" id="backRaw"></div>
+
+            <div class="example-box" id="exampleBox">
+              <button class="speaker-btn" id="btnSpeakExample" type="button" title="朗讀英文例句 (Enter)" aria-label="朗讀英文例句">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+                </svg>
+              </button>
+              <div class="example-text" id="backExample"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="srs-footer">
+          <button class="srs-btn again" data-rating="again" type="button" title="Again (快捷鍵 1)">Again</button>
+          <button class="srs-btn hard"  data-rating="hard"  type="button" title="Hard (快捷鍵 2)">Hard</button>
+          <button class="srs-btn good"  data-rating="good"  type="button" title="Good (快捷鍵 3)">Good</button>
+          <button class="srs-btn easy"  data-rating="easy"  type="button" title="Easy (快捷鍵 4)">Easy</button>
+        </div>
+      </section>
+
+      <!-- Completion Screen -->
+      <section class="card card-complete hidden" id="cardComplete" aria-label="學習完成">
+        <div class="complete-badge">
+          <svg viewBox="0 0 24 24">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="complete-title">本回合學習完成！</h2>
+          <p class="complete-subtitle" id="completeSubtitle">已完成全部單字複習</p>
+        </div>
+
+        <div class="complete-stats">
+          <div class="complete-stat-box again">
+            <span class="complete-stat-num" id="doneAgain">0</span>
+            <span class="complete-stat-label">Again</span>
+          </div>
+          <div class="complete-stat-box hard">
+            <span class="complete-stat-num" id="doneHard">0</span>
+            <span class="complete-stat-label">Hard</span>
+          </div>
+          <div class="complete-stat-box good">
+            <span class="complete-stat-num" id="doneGood">0</span>
+            <span class="complete-stat-label">Good</span>
+          </div>
+          <div class="complete-stat-box easy">
+            <span class="complete-stat-num" id="doneEasy">0</span>
+            <span class="complete-stat-label">Easy</span>
+          </div>
+        </div>
+
+        <div class="complete-actions">
+          <button class="btn btn-primary" id="btnNextBatch" type="button">再抽下一批</button>
+          <button class="btn btn-secondary" id="btnRestart" type="button">重新開始</button>
+          <button class="btn btn-secondary" id="btnImportNew" type="button">匯入新檔</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Deck Settings & Upload CSV Modal -->
+  <div class="modal-backdrop" id="uploadModal" role="dialog" aria-modal="true" aria-labelledby="uploadModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="uploadModalTitle">題庫設定與匯入 CSV</h3>
+        <button class="modal-close" data-close="uploadModal" type="button" aria-label="關閉">&times;</button>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button class="tab-btn active" id="tabBuiltin" data-tab="builtin" type="button" role="tab">內建高中字庫</button>
+        <button class="tab-btn" id="tabUpload" data-tab="upload" type="button" role="tab">上傳自訂 CSV</button>
+      </div>
+
+      <!-- Built-in Deck Panel -->
+      <div id="panelBuiltin">
+        <div class="builtin-card">
+          <strong id="builtinTitle">高中英文參考詞彙表（111 學年度）</strong>
+          <span id="builtinDesc">已內建第 1–6 級共 6,130 筆單字（離線可用），可依大考級別篩選或全部一起背誦。</span>
+        </div>
+
+        <div class="option-group">
+          <span class="option-label">大考中心級別</span>
+          <div class="chip-row" id="levelChips">
+            <button class="chip-btn active" data-level="all" type="button">全部 1–6 級</button>
+            <button class="chip-btn" data-level="1" type="button">第 1 級</button>
+            <button class="chip-btn" data-level="2" type="button">第 2 級</button>
+            <button class="chip-btn" data-level="3" type="button">第 3 級</button>
+            <button class="chip-btn" data-level="4" type="button">第 4 級</button>
+            <button class="chip-btn" data-level="5" type="button">第 5 級</button>
+            <button class="chip-btn" data-level="6" type="button">第 6 級</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upload Custom CSV Panel -->
+      <div id="panelUpload" class="hidden">
+        <div class="dropzone" id="dropzone">
+          <svg viewBox="0 0 24 24">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <div class="dropzone-title">點擊選擇或拖曳 CSV 檔案至此</div>
+          <div class="dropzone-sub">第 1 欄為單字正面，第 2 欄為背面內容（支援多行與 UTF-8）</div>
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden" />
+        </div>
+
+        <div class="file-preview hidden" id="filePreview">
+          <strong id="previewFileName"></strong>
+          <span id="previewCount"></span>
+        </div>
+
+        <div class="alert-box hidden" id="uploadError"></div>
+      </div>
+
+      <div class="option-group">
+        <span class="option-label">本回合學習卡數</span>
+        <div class="chip-row" id="limitChips">
+          <button class="chip-btn" data-limit="10" type="button">10 張</button>
+          <button class="chip-btn active" data-limit="20" type="button">20 張</button>
+          <button class="chip-btn" data-limit="30" type="button">30 張</button>
+          <button class="chip-btn" data-limit="50" type="button">50 張</button>
+          <button class="chip-btn" data-limit="all" type="button">全部</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <span class="option-label">出題順序</span>
+        <div class="chip-row" id="orderChips">
+          <button class="chip-btn active" data-order="sequential" type="button">順序</button>
+          <button class="chip-btn" data-order="random" type="button">隨機</button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="uploadModal" type="button">取消</button>
+        <button class="btn btn-primary" id="btnConfirmImport" type="button">開始學習</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info / Help Modal -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="infoModalTitle">使用說明</h3>
+        <button class="modal-close" data-close="infoModal" type="button" aria-label="關閉">&times;</button>
+      </div>
+
+      <div class="info-section">
+        <h4>目前學習進度</h4>
+        <div class="deck-meta-box">
+          <div>
+            <div><strong>題庫：</strong><span id="infoFileName">高中英文 111 字庫（全部 1–6 級）</span></div>
+            <div><strong>總字數 / 本回合：</strong><span id="infoDeckCount">6,130 / 20 張</span></div>
+            <div><strong>連線狀態：</strong><span id="infoOnlineStatus">已連線</span></div>
+          </div>
+          <button class="btn btn-danger-ghost" id="btnResetSession" type="button">重設本回合</button>
+        </div>
+      </div>
+
+      <div class="info-section" id="pwaInstallSection">
+        <h4>安裝到手機主畫面（離線使用）</h4>
+        <div class="pwa-tip-box">
+          <div><strong>iPhone / iPad（Safari）：</strong>點底部「分享 ↑」圖示 → 選擇「加入主畫面」→ 點「新增」。</div>
+          <div style="margin-top:4px;"><strong>Android（Chrome）：</strong>點右上角「⋮」選單 → 選擇「安裝應用程式」或「加到主畫面」。</div>
+          <button class="btn btn-primary btn-sm hidden" id="btnInfoInstall" type="button" style="margin-top:10px;">立即安裝 App</button>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h4>SRS 四按鈕排程規則</h4>
+        <ul class="info-list">
+          <li><span class="dot again"></span><span><strong>Again</strong>：插入佇列第 2 個位置，很快再出現</span></li>
+          <li><span class="dot hard"></span><span><strong>Hard</strong>：插入剩餘佇列的中間位置</span></li>
+          <li><span class="dot good"></span><span><strong>Good</strong>：移至佇列最尾端</span></li>
+          <li><span class="dot easy"></span><span><strong>Easy</strong>：標記為已精通，直接移出本回合佇列</span></li>
+        </ul>
+      </div>
+
+      <div class="info-section">
+        <h4>鍵盤快捷鍵（電腦版）</h4>
+        <div class="shortcut-grid">
+          <div class="shortcut-item"><span>翻面</span><kbd class="kbd-chip">SPACE</kbd></div>
+          <div class="shortcut-item"><span>朗讀英文</span><kbd class="kbd-chip">ENTER</kbd></div>
+          <div class="shortcut-item"><span>Again / Hard</span><kbd class="kbd-chip">1 / 2</kbd></div>
+          <div class="shortcut-item"><span>Good / Easy</span><kbd class="kbd-chip">3 / 4</kbd></div>
+        </div>
+      </div>
+
+      <div class="info-section">
+        <h4>自訂 CSV 格式範例</h4>
+        <div class="code-sample">arrive,"arrive (v.) 到達、抵達
+【詞性變化】
+arrival (n.) 到達、抵達
+【搭配詞】
+arrive at the airport 到達機場
+arrive in London 到達倫敦
+【例句】
+We arrived at the hotel very late at night. （我們在深夜很晚才到達飯店。）"</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ================= Fallback Demo Deck (used only if vocab-data.json unreachable) ================= */
+      const BUILTIN_DECK_BASE = "高中英文 111 字庫";
+      function getBuiltinDeckName(level) {
+        return level && level !== "all"
+          ? `${BUILTIN_DECK_BASE}（第 ${level} 級）`
+          : `${BUILTIN_DECK_BASE}（全部 1–6 級）`;
+      }
+      function filterBuiltinByLevel(deck, level) {
+        if (!level || level === "all") return deck;
+        const target = Number(level);
+        return deck.filter(c => c.level === target);
+      }
+      const FALLBACK_CARDS = [
+        {
+          word: "arrive",
+          level: 1,
+          back: `arrive (v.) 到達、抵達\n【詞性變化】\narrival (n.) 到達、抵達\n【搭配詞】\narrive at 抵達（小地點、車站等）\narrive in 抵達（城市、國家等大地點）\n【例句】\nMake sure to arrive at the test center at least twenty minutes before the exam begins.（務必在考試開始前至少二十分鐘抵達考場。）`
+        },
+        {
+          word: "address",
+          level: 2,
+          back: `address (n.) 地址；演說\naddress (v.) 處理；向……發表演說\n【搭配詞】\nemail address 電子郵件地址\naddress a problem 處理問題\n【例句】\nThe principal addressed the students during the morning assembly.（校長在朝會時向學生發表演說。）`
+        },
+        {
+          word: "intense",
+          level: 4,
+          back: `intense (adj.) 強烈的、劇烈的；緊張的、專注的\n【詞性變化】\nintensity (n.) 強烈、劇烈；強度\nintensely (adv.) 強烈地、專注地\nintensive (adj.) 密集的、深入的\n【搭配詞】\nintense heat 酷熱、高溫\nintense pressure 巨大的壓力\n【例句】\nMany senior high school students feel intense pressure as the General Scholastic Ability Test approaches.（隨著學測逼近，許多高中生都感受到沉重的壓力。）`
+        }
+      ];
+
+      /* ================= Persistence (IndexedDB with localStorage fallback) ================= */
+      const DB_NAME = "ceec_srs_pwa_db";
+      const DB_VERSION = 1;
+      const STORE_NAME = "app_state";
+      const STATE_KEY = "current_session";
+      const LS_KEY = "ceec_srs_pwa_state_v1";
+
+      const storage = {
+        dbPromise: null,
+        openDB() {
+          if (!("indexedDB" in window)) return Promise.reject(new Error("IndexedDB not supported"));
+          if (this.dbPromise) return this.dbPromise;
+          this.dbPromise = new Promise((resolve, reject) => {
+            try {
+              const req = indexedDB.open(DB_NAME, DB_VERSION);
+              req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(STORE_NAME)) {
+                  db.createObjectStore(STORE_NAME);
+                }
+              };
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = () => reject(req.error || new Error("IndexedDB open failed"));
+            } catch (err) {
+              reject(err);
+            }
+          });
+          return this.dbPromise;
+        },
+
+        async save(data) {
+          try {
+            const db = await this.openDB();
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(STORE_NAME, "readwrite");
+              tx.objectStore(STORE_NAME).put(data, STATE_KEY);
+              tx.oncomplete = () => resolve();
+              tx.onerror = () => reject(tx.error);
+            });
+            return;
+          } catch {
+            try {
+              // Avoid storing 6,130 built-in cards in localStorage if too big; store session + marker
+              const compact = data.source === "builtin"
+                ? { ...data, allCards: [] }
+                : data;
+              localStorage.setItem(LS_KEY, JSON.stringify(compact));
+            } catch (lsErr) {
+              console.warn("Storage fallback failed:", lsErr);
+            }
+          }
+        },
+
+        async load() {
+          try {
+            const db = await this.openDB();
+            const val = await new Promise((resolve, reject) => {
+              const tx = db.transaction(STORE_NAME, "readonly");
+              const req = tx.objectStore(STORE_NAME).get(STATE_KEY);
+              req.onsuccess = () => resolve(req.result || null);
+              req.onerror = () => reject(req.error);
+            });
+            if (val) return val;
+          } catch {
+            // Fallback below
+          }
+          try {
+            const raw = localStorage.getItem(LS_KEY);
+            return raw ? JSON.parse(raw) : null;
+          } catch {
+            return null;
+          }
+        }
+      };
+
+      /* ================= Built-in Vocab Loader ================= */
+      let builtinDeckCache = null;
+
+      async function loadBuiltinDeck() {
+        if (builtinDeckCache) return builtinDeckCache;
+        try {
+          const resp = await fetch("./vocab-data.json");
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          const raw = await resp.json();
+          if (Array.isArray(raw) && raw.length > 0) {
+            builtinDeckCache = raw.map(([word, back, level]) => ({ word, back, level: level || 0 }));
+            return builtinDeckCache;
+          }
+        } catch (err) {
+          console.warn("Failed to load vocab-data.json, using fallback:", err);
+        }
+        builtinDeckCache = FALLBACK_CARDS.slice();
+        return builtinDeckCache;
+      }
+
+      /* ================= State ================= */
+      let state = {
+        source: "builtin", // "builtin" | "csv"
+        fileName: getBuiltinDeckName("all"),
+        allCards: [],
+        sessionCards: [],
+        queue: [],
+        stats: { again: 0, hard: 0, good: 0, easy: 0 },
+        config: { level: "all", limit: "20", order: "sequential", batchOffset: 0 },
+        isFlipped: false
+      };
+
+      let activeModalTab = "builtin"; // "builtin" | "upload"
+      let pendingImport = null; // { fileName, cards }
+      let selectedLevel = "all";
+      let selectedLimit = "20";
+      let selectedOrder = "sequential";
+      let imageSalt = 0;
+      let preferredVoice = null;
+      let toastTimer = null;
+      let deferredInstallPrompt = null;
+
+      /* ================= DOM References ================= */
+      const el = {
+        counterCurrent: document.getElementById("counterCurrent"),
+        counterTotal: document.getElementById("counterTotal"),
+        pillAgain: document.getElementById("pillAgain"),
+        pillHard: document.getElementById("pillHard"),
+        pillGood: document.getElementById("pillGood"),
+        pillEasy: document.getElementById("pillEasy"),
+        progressTrack: document.getElementById("progressTrack"),
+        progressFill: document.getElementById("progressFill"),
+        btnOpenUpload: document.getElementById("btnOpenUpload"),
+        btnOpenInfo: document.getElementById("btnOpenInfo"),
+        installBanner: document.getElementById("installBanner"),
+        btnInstallApp: document.getElementById("btnInstallApp"),
+        btnDismissInstall: document.getElementById("btnDismissInstall"),
+        btnInfoInstall: document.getElementById("btnInfoInstall"),
+        pwaInstallSection: document.getElementById("pwaInstallSection"),
+        cardLoading: document.getElementById("cardLoading"),
+        cardFront: document.getElementById("cardFront"),
+        cardBack: document.getElementById("cardBack"),
+        cardComplete: document.getElementById("cardComplete"),
+        frontWord: document.getElementById("frontWord"),
+        btnSpeakFront: document.getElementById("btnSpeakFront"),
+        imageFrame: document.getElementById("imageFrame"),
+        wordImageSlot: document.getElementById("wordImageSlot"),
+        btnRefreshImage: document.getElementById("btnRefreshImage"),
+        backDefinition: document.getElementById("backDefinition"),
+        backForms: document.getElementById("backForms"),
+        backCollocations: document.getElementById("backCollocations"),
+        backRaw: document.getElementById("backRaw"),
+        exampleBox: document.getElementById("exampleBox"),
+        btnSpeakExample: document.getElementById("btnSpeakExample"),
+        backExample: document.getElementById("backExample"),
+        doneAgain: document.getElementById("doneAgain"),
+        doneHard: document.getElementById("doneHard"),
+        doneGood: document.getElementById("doneGood"),
+        doneEasy: document.getElementById("doneEasy"),
+        completeSubtitle: document.getElementById("completeSubtitle"),
+        btnRestart: document.getElementById("btnRestart"),
+        btnNextBatch: document.getElementById("btnNextBatch"),
+        btnImportNew: document.getElementById("btnImportNew"),
+        uploadModal: document.getElementById("uploadModal"),
+        infoModal: document.getElementById("infoModal"),
+        tabBuiltin: document.getElementById("tabBuiltin"),
+        tabUpload: document.getElementById("tabUpload"),
+        panelBuiltin: document.getElementById("panelBuiltin"),
+        panelUpload: document.getElementById("panelUpload"),
+        builtinTitle: document.getElementById("builtinTitle"),
+        builtinDesc: document.getElementById("builtinDesc"),
+        dropzone: document.getElementById("dropzone"),
+        csvFileInput: document.getElementById("csvFileInput"),
+        filePreview: document.getElementById("filePreview"),
+        previewFileName: document.getElementById("previewFileName"),
+        previewCount: document.getElementById("previewCount"),
+        uploadError: document.getElementById("uploadError"),
+        levelChips: document.getElementById("levelChips"),
+        limitChips: document.getElementById("limitChips"),
+        orderChips: document.getElementById("orderChips"),
+        btnConfirmImport: document.getElementById("btnConfirmImport"),
+        infoFileName: document.getElementById("infoFileName"),
+        infoDeckCount: document.getElementById("infoDeckCount"),
+        infoOnlineStatus: document.getElementById("infoOnlineStatus"),
+        btnResetSession: document.getElementById("btnResetSession"),
+        toast: document.getElementById("toast")
+      };
+
+      /* ================= Toast ================= */
+      function showToast(message) {
+        el.toast.textContent = message;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 2800);
+      }
+
+      /* ================= RFC 4180 CSV Parser ================= */
+      function parseCSV(rawText) {
+        if (!rawText || !rawText.trim()) {
+          return { error: "CSV 檔案是空白的，請確認檔案內容後再上傳。" };
+        }
+
+        const text = rawText.charCodeAt(0) === 0xfeff ? rawText.slice(1) : rawText;
+        const rows = [];
+        let row = [];
+        let field = "";
+        let inQuotes = false;
+
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              if (field.length === 0) {
+                inQuotes = true;
+              } else {
+                field += ch;
+              }
+            } else if (ch === ",") {
+              row.push(field);
+              field = "";
+            } else if (ch === "\r" && next === "\n") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+              i++;
+            } else if (ch === "\n" || ch === "\r") {
+              row.push(field);
+              rows.push(row);
+              row = [];
+              field = "";
+            } else {
+              field += ch;
+            }
+          }
+        }
+
+        if (inQuotes) {
+          return { error: "CSV 格式有誤：偵測到未閉合的雙引號 (\")，請檢查檔案格式。" };
+        }
+
+        if (field.length > 0 || row.length > 0) {
+          row.push(field);
+          rows.push(row);
+        }
+
+        const nonEmptyRows = rows.filter(r => r.some(cell => cell.trim() !== ""));
+        if (nonEmptyRows.length === 0) {
+          return { error: "CSV 檔案沒有任何有效資料列。" };
+        }
+
+        const headerWordCandidates = new Set(["word", "english", "english_word", "front", "term", "單字", "英文", "英文單字", "正面"]);
+        const headerBackCandidates = new Set(["definition", "back", "meaning", "content", "chinese", "解釋", "背面", "內容", "中文"]);
+        let startIndex = 0;
+        if (nonEmptyRows.length > 1 && nonEmptyRows[0].length >= 2) {
+          const c0 = nonEmptyRows[0][0].trim().toLowerCase();
+          const c1 = nonEmptyRows[0][1].trim().toLowerCase();
+          if (headerWordCandidates.has(c0) && headerBackCandidates.has(c1)) {
+            startIndex = 1;
+          }
+        }
+
+        const cards = [];
+        let skipped = 0;
+        for (let i = startIndex; i < nonEmptyRows.length; i++) {
+          const r = nonEmptyRows[i];
+          if (r.length < 2) {
+            skipped++;
+            continue;
+          }
+          const word = r[0].trim();
+          const back = r[1].trim();
+          if (!word || !back) {
+            skipped++;
+            continue;
+          }
+          cards.push({ word, back });
+        }
+
+        if (cards.length === 0) {
+          return {
+            error: "無法解析出有效單字卡：請確認 CSV 至少包含 2 欄（第 1 欄為單字、第 2 欄為背面內容），且以半形逗號分隔。"
+          };
+        }
+
+        return { cards, skipped };
+      }
+
+      /* ================= Back Content Parser ================= */
+      function parseBackContent(rawBack) {
+        const normalized = rawBack.replace(/\r\n/g, "\n").replace(/\r/g, "\n").trim();
+        const hasMarkers = /【(?:詞性變化|搭配詞|例句)】|\[衍生字\]/.test(normalized);
+
+        if (!hasMarkers) {
+          const lines = normalized.split("\n").map(l => l.trim()).filter(Boolean);
+          return {
+            structured: false,
+            raw: normalized,
+            example: "",
+            englishExample: lines.find(l => /[A-Za-z]{3,}/.test(l)) || ""
+          };
+        }
+
+        const lines = normalized.split("\n");
+        let section = "def";
+        const buckets = { def: [], forms: [], colls: [], examples: [] };
+
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+          if (/^【詞性變化】$|^\[衍生字\]$/.test(line)) {
+            section = "forms";
+            continue;
+          }
+          if (/^【搭配詞】$/.test(line)) {
+            section = "colls";
+            continue;
+          }
+          if (/^【例句】$/.test(line)) {
+            section = "examples";
+            continue;
+          }
+          buckets[section].push(line);
+        }
+
+        const exampleFull = buckets.examples.join("\n");
+        const englishExample = extractEnglishExample(buckets.examples[0] || "");
+
+        return {
+          structured: true,
+          definition: buckets.def.join("\n"),
+          forms: buckets.forms.join("\n"),
+          collocations: buckets.colls.join("\n"),
+          example: exampleFull,
+          englishExample
+        };
+      }
+
+      function extractEnglishExample(exampleLine) {
+        if (!exampleLine) return "";
+        let text = exampleLine
+          .replace(/\s*（[^）]*[\u4e00-\u9fff][^）]*）\s*/g, " ")
+          .replace(/\s*\([^)]*[\u4e00-\u9fff][^)]*\)\s*/g, " ")
+          .trim();
+        const cjkIdx = text.search(/[\u4e00-\u9fff]/);
+        if (cjkIdx > 0) {
+          text = text.slice(0, cjkIdx).replace(/[（(【\s]+$/, "").trim();
+        }
+        return text;
+      }
+
+      /* ================= Speech Synthesis (en-US, iOS + Android compatible) ================= */
+      function initVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const pick = () => {
+          const voices = window.speechSynthesis.getVoices();
+          if (!voices || voices.length === 0) return;
+          const enUS = voices.filter(v => (v.lang || "").toLowerCase().replace("_", "-") === "en-us");
+          preferredVoice =
+            enUS.find(v => /samantha|google us english|aria|jenny|alex/i.test(v.name)) ||
+            enUS[0] ||
+            voices.find(v => (v.lang || "").toLowerCase().startsWith("en")) ||
+            null;
+        };
+        pick();
+        window.speechSynthesis.onvoiceschanged = pick;
+      }
+
+      function speakText(text, triggerBtn) {
+        if (!text || !("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-US";
+          utter.rate = 0.96;
+          if (preferredVoice) utter.voice = preferredVoice;
+
+          document.querySelectorAll(".speaker-btn.speaking").forEach(b => b.classList.remove("speaking"));
+          if (triggerBtn) {
+            utter.onstart = () => triggerBtn.classList.add("speaking");
+            utter.onend = () => triggerBtn.classList.remove("speaking");
+            utter.onerror = () => triggerBtn.classList.remove("speaking");
+          }
+
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          console.warn("Speech error:", err);
+        }
+      }
+
+      function speakCurrentSide() {
+        const card = getCurrentCard();
+        if (!card) return;
+        if (!state.isFlipped) {
+          speakText(card.word, el.btnSpeakFront);
+        } else {
+          const parsed = parseBackContent(card.back);
+          const sentence = parsed.englishExample || card.word;
+          speakText(sentence, el.btnSpeakExample);
+        }
+      }
+
+      /* ================= Keyword Image Loader, Preloader & Offline Auto-Collapse ================= */
+      const IMAGE_CACHE_LIMIT = 60;
+      const IMAGE_TIMEOUT_MS = 4500;
+      const imageCache = new Map(); // key -> { status, finalSrc, img, promise }
+
+      function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h) % 100000;
+      }
+
+      function buildImageUrls(word, salt = 0) {
+        const cleanKeyword = word.toLowerCase().replace(/[^a-z0-9\s-]/g, "").trim() || "education";
+        const lock = (hashString(cleanKeyword) + salt * 97) % 100000;
+        const primary = `https://loremflickr.com/560/240/${encodeURIComponent(cleanKeyword)}?lock=${lock}`;
+        const fallback = `https://picsum.photos/seed/${encodeURIComponent(cleanKeyword + "-" + lock)}/560/240`;
+        return { cleanKeyword, primary, fallback };
+      }
+
+      function preloadWordImage(word, salt = 0) {
+        const { cleanKeyword, primary, fallback } = buildImageUrls(word, salt);
+        const key = `${cleanKeyword}::${salt}`;
+
+        if (imageCache.has(key)) {
+          const existing = imageCache.get(key);
+          // Retry if previously errored while offline and we're now online
+          if (!(existing.status === "error" && navigator.onLine)) {
+            imageCache.delete(key);
+            imageCache.set(key, existing);
+            return existing;
+          }
+          imageCache.delete(key);
+        }
+
+        if (!navigator.onLine) {
+          return {
+            key,
+            status: "offline",
+            finalSrc: "",
+            img: null,
+            promise: Promise.resolve({ status: "offline" })
+          };
+        }
+
+        if (imageCache.size >= IMAGE_CACHE_LIMIT) {
+          const oldestKey = imageCache.keys().next().value;
+          imageCache.delete(oldestKey);
+        }
+
+        const img = new Image();
+        img.className = "word-image";
+        img.alt = `${word} 示意圖片`;
+        img.decoding = "async";
+
+        const record = {
+          key,
+          status: "loading",
+          finalSrc: primary,
+          img,
+          promise: null
+        };
+
+        record.promise = new Promise((resolve) => {
+          let settled = false;
+          let triedFallback = false;
+          let timer = null;
+
+          const finish = (ok) => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            record.status = ok ? "loaded" : "error";
+            record.finalSrc = img.currentSrc || img.src;
+            resolve(record);
+          };
+
+          const switchToFallback = () => {
+            if (settled || triedFallback || !navigator.onLine) {
+              finish(false);
+              return;
+            }
+            triedFallback = true;
+            clearTimeout(timer);
+            timer = setTimeout(() => finish(false), IMAGE_TIMEOUT_MS);
+            img.src = fallback;
+          };
+
+          timer = setTimeout(() => {
+            if (!settled && !triedFallback) {
+              switchToFallback();
+            }
+          }, IMAGE_TIMEOUT_MS);
+
+          img.onload = () => finish(true);
+          img.onerror = () => switchToFallback();
+          img.src = primary;
+        });
+
+        imageCache.set(key, record);
+        return record;
+      }
+
+      function preloadUpcomingImages() {
+        if (!navigator.onLine || !state.queue || state.queue.length === 0) return;
+        const count = Math.min(3, state.queue.length);
+        for (let offset = 0; offset < count; offset++) {
+          const card = state.sessionCards[state.queue[offset]];
+          if (card && card.word) {
+            preloadWordImage(card.word, offset === 0 ? imageSalt : 0);
+          }
+        }
+      }
+
+      let currentImageRequestId = 0;
+
+      function loadCardImage(word, salt = 0) {
+        const reqId = ++currentImageRequestId;
+        const record = preloadWordImage(word, salt);
+
+        // If already cached and loaded in memory, display immediately even if currently offline!
+        if (record.status === "loaded" && record.img) {
+          el.imageFrame.classList.remove("offline-collapsed");
+          el.wordImageSlot.replaceChildren(record.img);
+          el.imageFrame.classList.add("loaded");
+          return;
+        }
+
+        // Offline & not cached: gracefully collapse image container immediately
+        if (record.status === "offline" || record.status === "error" || !navigator.onLine) {
+          el.imageFrame.classList.add("offline-collapsed");
+          el.imageFrame.classList.remove("loaded");
+          el.wordImageSlot.replaceChildren();
+          return;
+        }
+
+        el.imageFrame.classList.remove("offline-collapsed");
+        el.imageFrame.classList.remove("loaded");
+        el.wordImageSlot.replaceChildren(record.img);
+
+        record.promise.then((done) => {
+          if (reqId !== currentImageRequestId) return;
+          if (done.status === "loaded" && done.img) {
+            if (el.wordImageSlot.firstChild !== done.img) {
+              el.wordImageSlot.replaceChildren(done.img);
+            }
+            el.imageFrame.classList.remove("offline-collapsed");
+            el.imageFrame.classList.add("loaded");
+          } else {
+            // Both image hosts failed or timed out -> gracefully collapse
+            el.imageFrame.classList.add("offline-collapsed");
+            el.imageFrame.classList.remove("loaded");
+            el.wordImageSlot.replaceChildren();
+          }
+        });
+      }
+
+      function updateOnlineIndicator() {
+        el.infoOnlineStatus.textContent = navigator.onLine
+          ? "已連線（顯示單字配圖）"
+          : "離線模式（已收合配圖，字庫與發音可正常使用）";
+      }
+
+      window.addEventListener("offline", () => {
+        updateOnlineIndicator();
+        const card = getCurrentCard();
+        if (card) {
+          const { cleanKeyword } = buildImageUrls(card.word, imageSalt);
+          const rec = imageCache.get(`${cleanKeyword}::${imageSalt}`);
+          if (!rec || rec.status !== "loaded") {
+            el.imageFrame.classList.add("offline-collapsed");
+          }
+        }
+        showToast("已切換為離線模式：自動收合配圖，字庫與發音皆可離線使用");
+      });
+
+      window.addEventListener("online", () => {
+        updateOnlineIndicator();
+        const card = getCurrentCard();
+        if (card) {
+          loadCardImage(card.word, imageSalt);
+          preloadUpcomingImages();
+        }
+        showToast("網路已恢復，已重新啟用單字配圖");
+      });
+
+      /* ================= Session & SRS Queue Logic ================= */
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function buildSessionFromDeck(allCards, limit, order, batchOffset = 0) {
+        const total = allCards.length;
+        if (total === 0) return [];
+        const n = limit === "all" ? total : Math.min(Number(limit) || total, total);
+        let pool;
+
+        if (order === "random") {
+          pool = shuffleArray(allCards).slice(0, n);
+        } else {
+          const start = batchOffset % total;
+          pool = [];
+          for (let i = 0; i < n; i++) {
+            pool.push(allCards[(start + i) % total]);
+          }
+        }
+        return pool;
+      }
+
+      function getCurrentCard() {
+        if (!state.queue || state.queue.length === 0) return null;
+        return state.sessionCards[state.queue[0]] || null;
+      }
+
+      function bumpPill(pillEl) {
+        pillEl.classList.remove("bump");
+        void pillEl.offsetWidth;
+        pillEl.classList.add("bump");
+        setTimeout(() => pillEl.classList.remove("bump"), 180);
+      }
+
+      function applyRating(rating) {
+        if (!state.isFlipped || state.queue.length === 0) return;
+
+        const currentIdx = state.queue.shift();
+        state.stats[rating] = (state.stats[rating] || 0) + 1;
+
+        if (rating === "again") {
+          const pos = Math.min(1, state.queue.length);
+          state.queue.splice(pos, 0, currentIdx);
+          bumpPill(el.pillAgain);
+        } else if (rating === "hard") {
+          const pos = state.queue.length === 0 ? 0 : Math.max(1, Math.floor(state.queue.length / 2));
+          state.queue.splice(pos, 0, currentIdx);
+          bumpPill(el.pillHard);
+        } else if (rating === "good") {
+          state.queue.push(currentIdx);
+          bumpPill(el.pillGood);
+        } else if (rating === "easy") {
+          bumpPill(el.pillEasy);
+        }
+
+        state.isFlipped = false;
+        imageSalt = 0;
+        persistState();
+        render(true);
+
+        if (state.queue.length > 0) {
+          speakCurrentSide();
+        } else if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+      }
+
+      function flipCard(forceState) {
+        if (state.queue.length === 0) return;
+        const nextFlipped = typeof forceState === "boolean" ? forceState : !state.isFlipped;
+        if (nextFlipped === state.isFlipped) return;
+        state.isFlipped = nextFlipped;
+        persistState();
+        render(false);
+        speakCurrentSide();
+      }
+
+      function restartSession(advanceBatch = false) {
+        const nextOffset =
+          advanceBatch && state.config.limit !== "all" && state.allCards.length > 0
+            ? (state.config.batchOffset + Number(state.config.limit)) % state.allCards.length
+            : state.config.batchOffset;
+
+        state.config.batchOffset = nextOffset;
+        state.sessionCards = buildSessionFromDeck(
+          state.allCards,
+          state.config.limit,
+          state.config.order,
+          state.config.batchOffset
+        );
+        state.queue = state.sessionCards.map((_, i) => i);
+        state.stats = { again: 0, hard: 0, good: 0, easy: 0 };
+        state.isFlipped = false;
+        imageSalt = 0;
+
+        persistState();
+        render(true);
+        speakCurrentSide();
+      }
+
+      function persistState() {
+        storage.save(state);
+      }
+
+      /* ================= Rendering ================= */
+      let lastRenderedCardKey = null;
+
+      function render(animateEnter = false) {
+        el.cardLoading.classList.add("hidden");
+
+        const total = state.sessionCards.length;
+        const mastered = Math.max(0, total - state.queue.length);
+        const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+        el.counterCurrent.textContent = mastered;
+        el.counterTotal.textContent = total;
+        el.pillAgain.textContent = state.stats.again;
+        el.pillHard.textContent = state.stats.hard;
+        el.pillGood.textContent = state.stats.good;
+        el.pillEasy.textContent = state.stats.easy;
+        el.progressFill.style.width = `${pct}%`;
+        el.progressTrack.setAttribute("aria-valuenow", String(pct));
+
+        el.infoFileName.textContent = state.fileName;
+        el.infoDeckCount.textContent = `${state.allCards.length.toLocaleString()} / ${total.toLocaleString()} 張`;
+        updateOnlineIndicator();
+
+        if (state.queue.length === 0) {
+          el.cardFront.classList.add("hidden");
+          el.cardBack.classList.add("hidden");
+          el.cardComplete.classList.remove("hidden");
+
+          el.doneAgain.textContent = state.stats.again;
+          el.doneHard.textContent = state.stats.hard;
+          el.doneGood.textContent = state.stats.good;
+          el.doneEasy.textContent = state.stats.easy;
+          el.completeSubtitle.textContent = `${state.fileName}・共精通 ${total.toLocaleString()} 張單字卡`;
+
+          const canDrawMore =
+            state.config.limit !== "all" && state.allCards.length > Number(state.config.limit);
+          el.btnNextBatch.classList.toggle("hidden", !canDrawMore);
+          lastRenderedCardKey = null;
+          return;
+        }
+
+        el.cardComplete.classList.add("hidden");
+        const card = getCurrentCard();
+        const cardKey = `${state.queue[0]}::${card.word}`;
+
+        el.frontWord.textContent = card.word;
+
+        if (cardKey !== lastRenderedCardKey) {
+          lastRenderedCardKey = cardKey;
+          loadCardImage(card.word, imageSalt);
+          preloadUpcomingImages();
+
+          const parsed = parseBackContent(card.back);
+          if (parsed.structured) {
+            el.backRaw.classList.add("hidden");
+
+            el.backDefinition.textContent = parsed.definition;
+            el.backDefinition.classList.toggle("hidden", !parsed.definition);
+
+            el.backForms.textContent = parsed.forms;
+            el.backForms.classList.toggle("hidden", !parsed.forms);
+
+            el.backCollocations.textContent = parsed.collocations;
+            el.backCollocations.classList.toggle("hidden", !parsed.collocations);
+
+            if (parsed.example) {
+              el.backExample.textContent = parsed.example;
+              el.exampleBox.classList.remove("hidden");
+            } else {
+              el.exampleBox.classList.add("hidden");
+            }
+          } else {
+            el.backDefinition.classList.add("hidden");
+            el.backForms.classList.add("hidden");
+            el.backCollocations.classList.add("hidden");
+            el.backRaw.textContent = parsed.raw;
+            el.backRaw.classList.remove("hidden");
+            el.exampleBox.classList.add("hidden");
+          }
+        }
+
+        if (state.isFlipped) {
+          el.cardFront.classList.add("hidden");
+          el.cardBack.classList.remove("hidden");
+          if (animateEnter) triggerCardAnim(el.cardBack);
+        } else {
+          el.cardBack.classList.add("hidden");
+          el.cardFront.classList.remove("hidden");
+          if (animateEnter) triggerCardAnim(el.cardFront);
+        }
+      }
+
+      function triggerCardAnim(cardEl) {
+        cardEl.classList.remove("card-enter");
+        void cardEl.offsetWidth;
+        cardEl.classList.add("card-enter");
+      }
+
+      /* ================= Modal Management ================= */
+      function openModal(modalEl) {
+        modalEl.classList.add("open");
+      }
+
+      function closeModal(modalEl) {
+        modalEl.classList.remove("open");
+      }
+
+      function isAnyModalOpen() {
+        return el.uploadModal.classList.contains("open") || el.infoModal.classList.contains("open");
+      }
+
+      function switchDeckTab(tab) {
+        activeModalTab = tab;
+        el.tabBuiltin.classList.toggle("active", tab === "builtin");
+        el.tabUpload.classList.toggle("active", tab === "upload");
+        el.panelBuiltin.classList.toggle("hidden", tab !== "builtin");
+        el.panelUpload.classList.toggle("hidden", tab !== "upload");
+        updateConfirmButtonState();
+      }
+
+      function updateConfirmButtonState() {
+        if (activeModalTab === "builtin") {
+          el.btnConfirmImport.disabled = false;
+        } else {
+          el.btnConfirmImport.disabled = !pendingImport;
+        }
+      }
+
+      function updateBuiltinDesc() {
+        if (!builtinDeckCache) return;
+        const filtered = filterBuiltinByLevel(builtinDeckCache, selectedLevel);
+        const label = selectedLevel === "all" ? "全部第 1–6 級" : `第 ${selectedLevel} 級`;
+        el.builtinDesc.textContent = `${label}・共 ${filtered.length.toLocaleString()} 筆單字（離線可用），選擇本回合張數與順序即可開始。`;
+      }
+
+      function syncModalChips() {
+        selectedLevel = String(state.config.level || "all");
+        selectedLimit = String(state.config.limit || "20");
+        selectedOrder = state.config.order || "sequential";
+        el.levelChips.querySelectorAll(".chip-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.level === selectedLevel);
+        });
+        el.limitChips.querySelectorAll(".chip-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.limit === selectedLimit);
+        });
+        el.orderChips.querySelectorAll(".chip-btn").forEach(b => {
+          b.classList.toggle("active", b.dataset.order === selectedOrder);
+        });
+        updateBuiltinDesc();
+      }
+
+      function openDeckModal(defaultTab = "builtin") {
+        pendingImport = null;
+        el.csvFileInput.value = "";
+        el.filePreview.classList.add("hidden");
+        el.uploadError.classList.add("hidden");
+        el.uploadError.textContent = "";
+        syncModalChips();
+        switchDeckTab(defaultTab);
+        openModal(el.uploadModal);
+      }
+
+      function handleSelectedFile(file) {
+        el.uploadError.classList.add("hidden");
+        el.filePreview.classList.add("hidden");
+        pendingImport = null;
+        updateConfirmButtonState();
+
+        if (!file) return;
+
+        const isCsvName = /\.csv$/i.test(file.name);
+        const isCsvMime = !file.type || /csv|text\/plain|excel/i.test(file.type);
+        if (!isCsvName && !isCsvMime) {
+          el.uploadError.textContent = `檔案「${file.name}」不是 CSV 格式，請上傳副檔名為 .csv 的檔案。`;
+          el.uploadError.classList.remove("hidden");
+          return;
+        }
+
+        if (file.size === 0) {
+          el.uploadError.textContent = "選取的 CSV 檔案為空檔（0 bytes），請選擇有效的單字表檔案。";
+          el.uploadError.classList.remove("hidden");
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = parseCSV(String(reader.result || ""));
+          if (result.error) {
+            el.uploadError.textContent = result.error;
+            el.uploadError.classList.remove("hidden");
+            return;
+          }
+
+          pendingImport = { fileName: file.name, cards: result.cards };
+          el.previewFileName.textContent = file.name;
+          const skipNote = result.skipped > 0 ? `（已略過 ${result.skipped} 列空白或格式不完整資料）` : "";
+          el.previewCount.textContent = ` — 共解析 ${result.cards.length.toLocaleString()} 張單字卡${skipNote}`;
+          el.filePreview.classList.remove("hidden");
+          updateConfirmButtonState();
+        };
+        reader.onerror = () => {
+          el.uploadError.textContent = "讀取檔案時發生錯誤，請重新選擇檔案。";
+          el.uploadError.classList.remove("hidden");
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+
+      /* ================= PWA Service Worker & Install Prompt ================= */
+      function initPWA() {
+        const isStandalone =
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.navigator.standalone === true;
+
+        if (isStandalone) {
+          el.pwaInstallSection.classList.add("hidden");
+        }
+
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+          navigator.serviceWorker.register("./sw.js").catch((err) => {
+            console.warn("SW register skipped:", err);
+          });
+        }
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if (!isStandalone) {
+            el.btnInfoInstall.classList.remove("hidden");
+            if (!sessionStorage.getItem("dismissed_install_banner")) {
+              el.installBanner.classList.remove("hidden");
+            }
+          }
+        });
+
+        window.addEventListener("appinstalled", () => {
+          deferredInstallPrompt = null;
+          el.installBanner.classList.add("hidden");
+          el.btnInfoInstall.classList.add("hidden");
+          el.pwaInstallSection.classList.add("hidden");
+          showToast("已成功安裝到手機主畫面！");
+        });
+      }
+
+      async function triggerInstallPrompt() {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          el.installBanner.classList.add("hidden");
+        }
+        deferredInstallPrompt = null;
+      }
+
+      /* ================= Event Listeners ================= */
+      el.cardFront.addEventListener("click", (e) => {
+        if (e.target.closest("#btnSpeakFront")) return;
+        flipCard(true);
+      });
+
+      el.btnSpeakFront.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const card = getCurrentCard();
+        if (card) speakText(card.word, el.btnSpeakFront);
+      });
+
+      el.btnSpeakExample.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const card = getCurrentCard();
+        if (!card) return;
+        const parsed = parseBackContent(card.back);
+        speakText(parsed.englishExample || card.word, el.btnSpeakExample);
+      });
+
+      el.btnRefreshImage.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const card = getCurrentCard();
+        if (!card) return;
+        if (!navigator.onLine) {
+          showToast("離線中無法更換圖片");
+          return;
+        }
+        imageSalt++;
+        loadCardImage(card.word, imageSalt);
+      });
+
+      document.querySelectorAll(".srs-btn").forEach((btn) => {
+        btn.addEventListener("click", () => applyRating(btn.dataset.rating));
+      });
+
+      el.btnRestart.addEventListener("click", () => restartSession(false));
+      el.btnNextBatch.addEventListener("click", () => restartSession(true));
+      el.btnImportNew.addEventListener("click", () => openDeckModal("upload"));
+
+      el.btnOpenUpload.addEventListener("click", () => openDeckModal("builtin"));
+      el.btnOpenInfo.addEventListener("click", () => openModal(el.infoModal));
+
+      el.btnInstallApp.addEventListener("click", triggerInstallPrompt);
+      el.btnInfoInstall.addEventListener("click", triggerInstallPrompt);
+      el.btnDismissInstall.addEventListener("click", () => {
+        el.installBanner.classList.add("hidden");
+        sessionStorage.setItem("dismissed_install_banner", "1");
+      });
+
+      el.btnResetSession.addEventListener("click", () => {
+        closeModal(el.infoModal);
+        restartSession(false);
+        showToast("已重設本回合進度");
+      });
+
+      el.tabBuiltin.addEventListener("click", () => switchDeckTab("builtin"));
+      el.tabUpload.addEventListener("click", () => switchDeckTab("upload"));
+
+      document.querySelectorAll("[data-close]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = document.getElementById(btn.dataset.close);
+          if (target) closeModal(target);
+        });
+      });
+
+      [el.uploadModal, el.infoModal].forEach((backdrop) => {
+        backdrop.addEventListener("click", (e) => {
+          if (e.target === backdrop) closeModal(backdrop);
+        });
+      });
+
+      el.dropzone.addEventListener("click", () => el.csvFileInput.click());
+      el.csvFileInput.addEventListener("change", (e) => handleSelectedFile(e.target.files[0]));
+
+      ["dragenter", "dragover"].forEach((evt) => {
+        el.dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.dropzone.classList.add("dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((evt) => {
+        el.dropzone.addEventListener(evt, (e) => {
+          e.preventDefault();
+          el.dropzone.classList.remove("dragover");
+        });
+      });
+
+      el.dropzone.addEventListener("drop", (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files[0];
+        if (file) handleSelectedFile(file);
+      });
+
+      el.levelChips.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        selectedLevel = btn.dataset.level;
+        el.levelChips.querySelectorAll(".chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+        updateBuiltinDesc();
+      });
+
+      el.limitChips.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        selectedLimit = btn.dataset.limit;
+        el.limitChips.querySelectorAll(".chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+      });
+
+      el.orderChips.addEventListener("click", (e) => {
+        const btn = e.target.closest(".chip-btn");
+        if (!btn) return;
+        selectedOrder = btn.dataset.order;
+        el.orderChips.querySelectorAll(".chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+      });
+
+      el.btnConfirmImport.addEventListener("click", async () => {
+        if (activeModalTab === "builtin") {
+          const fullDeck = await loadBuiltinDeck();
+          const deck = filterBuiltinByLevel(fullDeck, selectedLevel);
+          state.source = "builtin";
+          state.fileName = getBuiltinDeckName(selectedLevel);
+          state.allCards = deck;
+          state.config = { level: selectedLevel, limit: selectedLimit, order: selectedOrder, batchOffset: 0 };
+        } else {
+          if (!pendingImport) return;
+          state.source = "csv";
+          state.fileName = pendingImport.fileName;
+          state.allCards = pendingImport.cards;
+          state.config = { level: "all", limit: selectedLimit, order: selectedOrder, batchOffset: 0 };
+        }
+
+        state.sessionCards = buildSessionFromDeck(state.allCards, selectedLimit, selectedOrder, 0);
+        state.queue = state.sessionCards.map((_, i) => i);
+        state.stats = { again: 0, hard: 0, good: 0, easy: 0 };
+        state.isFlipped = false;
+        imageSalt = 0;
+
+        persistState();
+        closeModal(el.uploadModal);
+        render(true);
+        showToast(`已載入 ${state.fileName}（本回合 ${state.sessionCards.length.toLocaleString()} 張）`);
+        speakCurrentSide();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (isAnyModalOpen()) {
+            closeModal(el.uploadModal);
+            closeModal(el.infoModal);
+          }
+          return;
+        }
+
+        if (isAnyModalOpen()) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+
+        if (e.code === "Space") {
+          e.preventDefault();
+          flipCard();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          speakCurrentSide();
+        } else if (state.isFlipped && state.queue.length > 0) {
+          if (e.key === "1") { e.preventDefault(); applyRating("again"); }
+          else if (e.key === "2") { e.preventDefault(); applyRating("hard"); }
+          else if (e.key === "3") { e.preventDefault(); applyRating("good"); }
+          else if (e.key === "4") { e.preventDefault(); applyRating("easy"); }
+        }
+      });
+
+      /* ================= Initialization ================= */
+      async function init() {
+        initVoices();
+        initPWA();
+
+        const saved = await storage.load();
+        const builtinDeck = await loadBuiltinDeck();
+
+        if (
+          saved &&
+          Array.isArray(saved.sessionCards) &&
+          saved.sessionCards.length > 0 &&
+          Array.isArray(saved.queue) &&
+          saved.stats
+        ) {
+          state = saved;
+          if (!state.config) {
+            state.config = { level: "all", limit: "20", order: "sequential", batchOffset: 0 };
+          }
+          if (!state.config.level) {
+            state.config.level = "all";
+          }
+          if ((!state.allCards || state.allCards.length === 0) && state.source === "builtin") {
+            state.allCards = filterBuiltinByLevel(builtinDeck, state.config.level);
+          }
+        } else {
+          state.source = "builtin";
+          state.fileName = getBuiltinDeckName("all");
+          state.allCards = builtinDeck;
+          state.config = { level: "all", limit: "20", order: "sequential", batchOffset: 0 };
+          state.sessionCards = buildSessionFromDeck(builtinDeck, "20", "sequential", 0);
+          state.queue = state.sessionCards.map((_, i) => i);
+          state.stats = { again: 0, hard: 0, good: 0, easy: 0 };
+          state.isFlipped = false;
+          persistState();
+        }
+
+        render(false);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>

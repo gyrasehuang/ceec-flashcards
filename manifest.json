@@ -1,0 +1,32 @@
+{
+  "name": "高中英文 SRS 單字學習卡",
+  "short_name": "高中單字卡",
+  "description": "內建 6,130 筆大考中心高中英文參考詞彙表（111 學年度起適用，第 1–6 級）的 SRS 間隔重複離線單字學習卡（支援 iOS 與 Android）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f5f6fa",
+  "theme_color": "#f5f6fa",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
